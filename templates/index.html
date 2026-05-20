@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pi Monitor Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <div>
+            <h2>Pi Monitor</h2>
+            <p>Raspberry Pi system dashboard</p>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <a href="#overview" class="nav-item active" data-view-link="overview">Overview</a>
+          <a href="#performance" class="nav-item" data-view-link="performance">Performance</a>
+          <a href="#health" class="nav-item" data-view-link="health">Health</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span>Live monitoring enabled</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section class="view active" data-view="overview">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">System Overview</p>
+            <h1>Raspberry Pi Dashboard</h1>
+          </div>
+          <div class="live-pill">Live</div>
+        </header>
+
+        <section class="cards-grid">
+          <article class="stat-card">
+            <p class="card-label">CPU Usage</p>
+            <h3 id="cpuValue">0%</h3>
+            <p class="card-subtext">Live processor utilization</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">Memory Usage</p>
+            <h3 id="memValue">0%</h3>
+            <p class="card-subtext">Current RAM consumption</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">Memory Used</p>
+            <h3 id="memUsed">0 MB</h3>
+            <p class="card-subtext" id="memTotal">of 0 MB total</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">Temperature</p>
+            <h3 id="tempValue">--</h3>
+            <p class="card-subtext">Pi thermal reading</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">CPU Cores</p>
+            <h3 id="cpuCount">0</h3>
+            <p class="card-subtext">Logical cores</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">Uptime</p>
+            <h3 id="uptimeValue">00:00:00</h3>
+            <p class="card-subtext">Time since boot</p>
+          </article>
+        </section>
+
+        <section class="charts-grid">
+          <div class="chart-card large">
+            <div class="chart-header">
+              <div>
+                <p class="card-label">CPU Trend</p>
+                <h3>Usage over time</h3>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="cpuChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card large">
+            <div class="chart-header">
+              <div>
+                <p class="card-label">Memory Trend</p>
+                <h3>RAM usage over time</h3>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="memoryChart"></canvas>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" data-view="performance">
+        <header class="section-header">
+          <div>
+            <p class="eyebrow">Detailed Metrics</p>
+            <h2>Performance</h2>
+          </div>
+        </header>
+
+        <section class="cards-grid">
+          <article class="stat-card">
+            <p class="card-label">CPU Status</p>
+            <h3 id="cpuStatus">Normal</h3>
+            <p class="card-subtext">Based on current CPU usage</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">Memory Status</p>
+            <h3 id="memoryStatus">Normal</h3>
+            <p class="card-subtext">Based on current RAM usage</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">System Load</p>
+            <h3 id="loadAverage">--</h3>
+            <p class="card-subtext">1 minute load average</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">Available Memory</p>
+            <h3 id="memAvailable">0 MB</h3>
+            <p class="card-subtext">Free usable RAM</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">CPU Utilization State</p>
+            <h3 id="cpuLevelText">Normal</h3>
+            <p class="card-subtext">Threshold-driven state</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">RAM Utilization State</p>
+            <h3 id="memoryLevelText">Normal</h3>
+            <p class="card-subtext">Threshold-driven state</p>
+          </article>
+        </section>
+
+        <section class="charts-grid single">
+          <div class="chart-card large">
+            <div class="chart-header">
+              <div>
+                <p class="card-label">Performance Trend</p>
+                <h3>CPU vs Memory</h3>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="combinedChart"></canvas>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" data-view="health">
+        <header class="section-header">
+          <div>
+            <p class="eyebrow">System Health</p>
+            <h2>Health</h2>
+          </div>
+        </header>
+
+        <section class="cards-grid">
+          <article class="stat-card">
+            <p class="card-label">Overall Health</p>
+            <h3 id="overallHealth">Healthy</h3>
+            <p class="card-subtext">Based on live thresholds</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">Temperature State</p>
+            <h3 id="tempStatus">Unknown</h3>
+            <p class="card-subtext">Thermal monitoring state</p>
+          </article>
+
+          <article class="stat-card">
+            <p class="card-label">Monitoring State</p>
+            <h3 id="monitoringState">Online</h3>
+            <p class="card-subtext">API responding normally</p>
+          </article>
+        </section>
+
+        <section class="charts-grid single">
+          <div class="chart-card large">
+            <div class="chart-header">
+              <div>
+                <p class="card-label">Health Summary</p>
+                <h3>Threshold-based system state</h3>
+              </div>
+            </div>
+
+            <div class="health-list">
+              <div class="health-item">
+                <span>CPU</span>
+                <strong id="healthCpuBadge">Normal</strong>
+              </div>
+              <div class="health-item">
+                <span>Memory</span>
+                <strong id="healthMemoryBadge">Normal</strong>
+              </div>
+              <div class="health-item">
+                <span>Temperature</span>
+                <strong id="healthTempBadge">Unknown</strong>
+              </div>
+              <div class="health-item">
+                <span>Uptime</span>
+                <strong id="healthUptime">00:00:00</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
